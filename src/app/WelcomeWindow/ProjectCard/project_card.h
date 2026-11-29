@@ -10,28 +10,22 @@
  * Modified by Ilya (https://github.com/kykyrudza) on 2026-05-12
  */
 
-#ifndef PROJECT_CARD_H
-#define PROJECT_CARD_H
+#ifndef CREMNIY_PROJECT_CARD_H
+#define CREMNIY_PROJECT_CARD_H
+
+#include <gtk/gtk.h>
 
 #include "projects_history_manager.h"
-#include <QWidget>
 
-class ProjectCard : public QWidget {
-    Q_OBJECT
+G_BEGIN_DECLS
 
-public:
-    explicit ProjectCard(const utils::RecentProject& project, QWidget* parent = nullptr);
+#define CREM_TYPE_PROJECT_CARD (crem_project_card_get_type())
+G_DECLARE_FINAL_TYPE(CremProjectCard, crem_project_card, CREM, PROJECT_CARD, GtkBox)
 
-    QString projectPath() const { return m_path; }
+GtkWidget *crem_project_card_new(const CremRecentProject *project);
 
-signals:
-    void openRequested(const QString& path);
-    void removeRequested(const QString& path);
+const char *crem_project_card_path(const CremProjectCard *self);
 
-private:
-    QString m_path;
+G_END_DECLS
 
-    static QString shortLang(const QString& lang);
-};
-
-#endif /* PROJECT_CARD_H */
+#endif /* CREMNIY_PROJECT_CARD_H */

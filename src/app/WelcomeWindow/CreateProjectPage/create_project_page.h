@@ -10,41 +10,18 @@
  * Modified by Ilya (https://github.com/kykyrudza) on 2026-05-12
  */
 
+#ifndef CREMNIY_CREATE_PROJECT_PAGE_H
+#define CREMNIY_CREATE_PROJECT_PAGE_H
 
-#ifndef CREATE_PROJECT_PAGE_H
-#define CREATE_PROJECT_PAGE_H
+#include <gtk/gtk.h>
 
-#include <QComboBox>
-#include <QLabel>
-#include <QLineEdit>
-#include <QWidget>
+G_BEGIN_DECLS
 
-class ClickableLineEdit;
+#define CREM_TYPE_CREATE_PROJECT_PAGE (crem_create_project_page_get_type())
+G_DECLARE_FINAL_TYPE(CremCreateProjectPage, crem_create_project_page, CREM, CREATE_PROJECT_PAGE, GtkBox)
 
-class CreateProjectPage : public QWidget {
-    Q_OBJECT
+GtkWidget *crem_create_project_page_new(void);
 
-public:
-    explicit CreateProjectPage(QWidget* parent = nullptr);
+G_END_DECLS
 
-    signals:
-        void backRequested();
-    void projectCreated(const QString& path, const QString& language);
-
-private slots:
-    void onCreateClicked();
-
-private:
-    QLineEdit*         m_nameEdit;
-    QComboBox*         m_langCombo;
-    ClickableLineEdit* m_pathEdit;
-    QLabel*            m_infoLabel;
-    QLabel*            m_nameLabel;
-    QLabel*            m_langLabel;
-    QLabel*            m_pathLabel;
-
-    void setFieldError(QLabel* label, const QString& message) const;
-    void resetErrors();
-};
-
-#endif /* CREATE_PROJECT_PAGE_H */
+#endif /* CREMNIY_CREATE_PROJECT_PAGE_H */

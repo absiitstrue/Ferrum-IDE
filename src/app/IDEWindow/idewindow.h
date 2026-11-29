@@ -1,151 +1,57 @@
-#ifndef IDEWINDOW_H
-#define IDEWINDOW_H
+#ifndef CREMNIY_IDE_WINDOW_H
+#define CREMNIY_IDE_WINDOW_H
 
+#include <gtk/gtk.h>
+#include <stdbool.h>
+#include <stddef.h>
+
+#include "core/FindEngine/findengine.h"
 #include "core/modules/ModuleManager.h"
-#include "ui/FilesTabWidget/filestabwidget.h"
-#include "widgets/filetreepanel.h"
+#include "core/settings/appsettings.h"
 #include "core/settings/exclusionfilterproxymodel.h"
-#include <QMainWindow>
-#include <qboxlayout.h>
-#include <qsplitter.h>
-#include <qstatusbar.h>
-#include <QLabel>
+#include "dialogs/configurebuild.h"
+#include "dialogs/settingsdialog.h"
 #include "project_info_manager.h"
+#include "ui/FilesTabWidget/filestabwidget.h"
+#include "ui/FindPanel/findpanel.h"
+#include "ui/MenuBar/menubarbuilder.h"
+#include "widgets/filetreepanel.h"
+#include "widgets/terminal/terminalpanel.h"
 
-class TerminalPanel;
+G_BEGIN_DECLS
 
-class FindPanel;
-class QShortcut;
+#define CREM_TYPE_IDE_WINDOW (crem_ide_window_get_type())
+G_DECLARE_FINAL_TYPE(CremIdeWindow, crem_ide_window, CREM, IDE_WINDOW, GtkApplicationWindow)
 
-class IDEWindow : public QMainWindow {
-    Q_OBJECT
+GtkWidget *crem_ide_window_new(GtkApplication *app, const char *project_path);
 
-public:
-    explicit IDEWindow(const QString &ProjectPath, QWidget *parent = nullptr);
-    ~IDEWindow() override;
-    bool gitBlameEnabled() const;
+bool crem_ide_window_git_blame_enabled(CremIdeWindow *self);
 
-private:
-    FileTab* currentFileTab() const;
-    void showSearch(SearchScope scope, bool replaceMode);
-    void startFind(const SearchOptions& options);
-    void activateFindResult(const SearchMatch& match);
-    void replaceFindMatch(const SearchMatch& match, const SearchOptions& options);
-    void replaceAllFindMatches(const SearchReport& report, const SearchOptions& options);
-    QByteArray readFindDocument(const QString& filePath, bool* found) const;
-    bool writeFindDocument(const QString& filePath, const QByteArray& contents, QString* error);
-    QString displayFindPath(const QString& filePath) const;
-    void configurateBuild();
-    void openBuildConfigurate();
+void crem_ide_window_configurate_build(CremIdeWindow *self);
+void crem_ide_window_open_build_configurate(CremIdeWindow *self);
 
-    // - - Project Info - -
-    ProjectInfo m_projectInfo;
+void crem_ide_window_on_build(CremIdeWindow *self);
+void crem_ide_window_on_open_build_configurate(CremIdeWindow *self);
+void crem_ide_window_on_new_project(CremIdeWindow *self);
+void crem_ide_window_on_open_project(CremIdeWindow *self);
+void crem_ide_window_on_save_file(CremIdeWindow *self);
+void crem_ide_window_on_closing_project(CremIdeWindow *self);
+void crem_ide_window_on_open_settings(CremIdeWindow *self);
 
-    // - - Main Widgets - -
-    QMenuBar* m_menuBar;
-    QStatusBar* m_statusBar;
-    QLabel* m_statusLabel;
-    QWidget* m_mainWidget;
-    QHBoxLayout* m_mainLayout;
-    QSplitter* m_verticalSplitter;  // splitter (вверх вниз)
-    QSplitter* m_mainSplitter;
+void crem_ide_window_on_find(CremIdeWindow *self);
+void crem_ide_window_on_find_open_files(CremIdeWindow *self);
+void crem_ide_window_on_find_in_project(CremIdeWindow *self);
+void crem_ide_window_on_replace(CremIdeWindow *self);
 
-    // - - General Widgets - -
-    FilesTabWidget* m_filesTabWidget = nullptr;
+void crem_ide_window_on_toggle_terminal(CremIdeWindow *self, bool checked);
+void crem_ide_window_on_set_word_wrap(CremIdeWindow *self, bool checked);
+void crem_ide_window_on_set_tab_replace(CremIdeWindow *self, bool checked);
+void crem_ide_window_on_set_tab_width(CremIdeWindow *self, int width);
+void crem_ide_window_on_set_git_blame(CremIdeWindow *self, bool enabled);
+void crem_ide_window_on_toggle_file_tree(CremIdeWindow *self, bool checked);
 
-    // - - Sidebar Widgets - -
-    QWidget* m_leftSidebar;
-    FileTreePanel* m_filesTreeView;
+void crem_ide_window_show_search(CremIdeWindow *self, CremSearchScope scope, bool replace_mode);
 
-    // - - Terminal Widget - -
-    TerminalPanel *m_terminalPanel;
-    FindPanel* m_searchPanel;
-    QShortcut* m_closeSearchShortcut;
-    int m_findGeneration = 0;
-    QString m_projectPath;
+G_END_DECLS
 
-public slots:
-
-    /**
-     * @brief Собрать текущий проект (QMenuBar->Build->Build)
-    */
-    void on_Build();
-
-    /**
-     * @brief Открыть конфигурацию сборки (QMenuBar->Build->Configurate)
-    */
-    void on_openBuildConfigurate();
-
-    /**
-     * @brief Создать новый проект (QMenuBar->File->NewProject)
-    */
-    void on_NewProject();
-
-    /**
-     * @brief Открыть другой проект (QMenuBar->File->OpenProject)
-    */
-    void on_OpenProject();
-
-    /**
-     * @brief Сохранить файл (QMenuBar->File->SaveFile)
-    */
-    void on_SaveFile();
-
-    /**
-     * @brief Закрыть проект (QMenuBar->File->CloseProject)
-    */
-    void on_ClosingProject();
-
-    /**
-     * @brief Нажатие на Settings (QMenuBar->Edit->Settings)
-     *
-     * Открывает окно Settings
-    */
-    void on_openSettings();
-    void on_Find();
-    void on_FindOpenFiles();
-    void on_FindInProject();
-    void on_Replace();
-
-    /**
-     * @brief Отображение терминала
-     */
-    void on_Toggle_Terminal(bool checked);
-
-    /**
-     * @brief Переключение переноса строк в редакторах кода
-     */
-    void on_SetWordWrap(bool checked);
-
-    /**
-     * @brief Переключение вставки пробелов вместо tab в редакторах кода
-     */
-    void on_SetTabReplace(bool checked);
-
-    /**
-     * @brief Изменение визуальной ширины tab в редакторах кода
-     */
-    void on_SetTabWidth(int width);
-
-    /** @brief Route the Git blame command to modules through TabBase. */
-    void on_SetGitBlame(bool enabled);
-
-    /**
-     * @brief Отображение дерева файлов
-    */
-    void on_Toggle_FileTree(bool checked) const;
-
-signals:
-    void saveFileSignal();
-    void CloseProject();
-    void terminalVisibilityChanged(bool visible);
-
-    void setWordWrapSignal(bool checked);
-    void setTabReplaceSignal(bool checked);
-    void setTabWidthSignal(int width);
-    void setGitBlameSignal(bool enabled);
-    void gitBlameEnabledChanged(bool enabled);
-
-    void openTabModule(ModuleDescription<TabBase> desc);
-};
-#endif // IDEWINDOW_H
+#endif /* CREMNIY_IDE_WINDOW_H */

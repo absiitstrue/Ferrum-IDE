@@ -10,28 +10,20 @@
  * Modified by Ilya (https://github.com/kykyrudza) on 2026-05-12
  */
 
-#ifndef RECENT_PROJECTS_PAGE_H
-#define RECENT_PROJECTS_PAGE_H
+#ifndef CREMNIY_RECENT_PROJECTS_PAGE_H
+#define CREMNIY_RECENT_PROJECTS_PAGE_H
 
-#include <QVBoxLayout>
-#include <QWidget>
+#include <gtk/gtk.h>
 
-class RecentProjectsPage : public QWidget {
-    Q_OBJECT
+G_BEGIN_DECLS
 
-public:
-    explicit RecentProjectsPage(QWidget* parent = nullptr);
+#define CREM_TYPE_RECENT_PROJECTS_PAGE (crem_recent_projects_page_get_type())
+G_DECLARE_FINAL_TYPE(CremRecentProjectsPage, crem_recent_projects_page, CREM, RECENT_PROJECTS_PAGE, GtkBox)
 
-    void reload();
+GtkWidget *crem_recent_projects_page_new(void);
 
-signals:
-    void openProjectRequested(const QString& path);
-    void newProjectRequested();
+void crem_recent_projects_page_reload(CremRecentProjectsPage *self);
 
-private:
-    QVBoxLayout* m_cardsLayout;
-
-    void clearCards() const;
-};
+G_END_DECLS
 
 #endif /* RECENT_PROJECTS_PAGE_H */

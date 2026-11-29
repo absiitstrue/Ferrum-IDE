@@ -1,50 +1,20 @@
-#pragma once
+#ifndef CREMNIY_FILE_TREE_PANEL_H
+#define CREMNIY_FILE_TREE_PANEL_H
 
-#include <QFileSystemModel>
-#include <QPointer>
-#include <QVBoxLayout>
+#include <gtk/gtk.h>
+#include <stdbool.h>
 
-class QTreeView;
-class QSortFilterProxyModel;
-class QAction;
-class QPoint;
-class IconProvider;
+G_BEGIN_DECLS
 
-class FileTreePanel : public QWidget {
-    Q_OBJECT
+#define CREM_TYPE_FILE_TREE_PANEL (crem_file_tree_panel_get_type())
+G_DECLARE_FINAL_TYPE(CremFileTreePanel, crem_file_tree_panel, CREM, FILE_TREE_PANEL, GtkBox)
 
-public:
-    explicit FileTreePanel(QWidget* parent, QFileSystemModel* model, QSortFilterProxyModel* proxy, const QString& rootPath);
-    ~FileTreePanel() override;
+GtkWidget *crem_file_tree_panel_new(GtkWidget *parent, const char *root_path);
 
-signals:
-    void openFileRequested(const QString& filePath, const QString& fileName);
+const char *crem_file_tree_panel_current_path(CremFileTreePanel *self);
 
-private slots:
-    void showMenu(const QPoint& point);
+void crem_file_tree_panel_set_read_only(CremFileTreePanel *self, bool read_only);
 
-private:
-    void setupUi();
-    void setupModel();
-    void setupContextMenu();
-    void setupConnections();
-    void open();
-    void remove();
-    [[nodiscard]] QString currentPath() const;
-    [[nodiscard]] QModelIndex getSourceIndex() const;
+G_END_DECLS
 
-    QVBoxLayout* m_layout;
-    QTreeView* m_treeView;
-    QSortFilterProxyModel* m_proxy;
-    QFileSystemModel* m_fileModel;
-    IconProvider* m_iconProvider;
-
-    QAction* m_createFile{};
-    QAction* m_createDir{};
-    QAction* m_open{};
-    QAction* m_rename{};
-    QAction* m_delete{};
-
-    QString m_contextPath;
-    const QString m_root_path;
-};
+#endif /* CREMNIY_FILE_TREE_PANEL_H */

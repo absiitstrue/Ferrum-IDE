@@ -1,54 +1,34 @@
-#ifndef FILETAB_H
-#define FILETAB_H
+#ifndef CREMNIY_FILE_TAB_H
+#define CREMNIY_FILE_TAB_H
+
+#include <gtk/gtk.h>
+#include <stdbool.h>
 
 #include "core/modules/ModuleManager.h"
 #include "ui/ToolsTabWidget/toolstabwidget.h"
-#include <QWidget>
 
-class FileTab : public QWidget
-{
-    Q_OBJECT
+G_BEGIN_DECLS
 
-private:
-    ToolsTabWidget *m_tooltabWidget;
-    bool m_modified = false;
-    bool m_pinned = false;
+#define CREM_TYPE_FILE_TAB (crem_file_tab_get_type())
+G_DECLARE_FINAL_TYPE(CremFileTab, crem_file_tab, CREM, FILE_TAB, GtkBox)
 
-public:
-    explicit FileTab(QWidget *parrent, QString path);
-    QString filePath;
-    bool isFileUnsaved() const { return m_modified; }
-    bool isPinned() const { return m_pinned; }
-    void setPinned(bool pinned);
-    ToolsTabWidget* toolsTabWidget() const { return m_tooltabWidget; }
-    bool gitBlameEnabled() const;
+GtkWidget *crem_file_tab_new(GtkWidget *parent, const char *path);
 
-public slots:
-    void removeStar();
-    void setupStar();
-    void saveFile();
+const char *crem_file_tab_get_file_path(const CremFileTab *self);
+bool crem_file_tab_is_pinned(const CremFileTab *self);
+bool crem_file_tab_is_modified(const CremFileTab *self);
+bool crem_file_tab_git_blame_enabled(CremFileTab *self);
 
-    void setWordWrapSlot(bool checked);
-    void setTabReplaceSlot(bool checked);
-    void setTabWidthSlot(int width);
-    void setGitBlameSlot(bool checked);
+void crem_file_tab_set_pinned(CremFileTab *self, bool pinned);
+void crem_file_tab_remove_star(CremFileTab *self);
+void crem_file_tab_setup_star(CremFileTab *self);
+void crem_file_tab_save_file(CremFileTab *self);
 
-signals:
-    void removeStarSignal(FileTab* tab);
-    void setupStarSignal(FileTab* tab);
-    void saveFileSignal();
-    void pinnedChanged(FileTab* tab);
+void crem_file_tab_set_word_wrap(CremFileTab *self, bool checked);
+void crem_file_tab_set_tab_replace(CremFileTab *self, bool checked);
+void crem_file_tab_set_tab_width(CremFileTab *self, int width);
+void crem_file_tab_set_git_blame(CremFileTab *self, bool checked);
 
-    void setWordWrapSignal(bool checked);
-    void setTabReplaceSignal(bool checked);
-    void setTabWidthSignal(int width);
-    void setGitBlameSignal(bool checked);
-    void gitBlameEnabledChanged(bool enabled);
+G_END_DECLS
 
-    void statusBarInfoChanged(const QString& info);
-
-    void openTabModule(ModuleDescription<TabBase> desc);
-
-};
-
-#endif // FILETAB_H
+#endif /* CREMNIY_FILE_TAB_H */

@@ -10,29 +10,20 @@
  * Modified by Ilya (https://github.com/kykyrudza) on 2026-05-12
  */
 
-#ifndef WELCOME_FORM_H
-#define WELCOME_FORM_H
+#ifndef CREMNIY_WELCOME_FORM_H
+#define CREMNIY_WELCOME_FORM_H
 
-#include <QStackedWidget>
-#include <QWidget>
+#include <gtk/gtk.h>
 
-class RecentProjectsPage;
-class CreateProjectPage;
+G_BEGIN_DECLS
 
-class WelcomeForm : public QWidget {
-    Q_OBJECT
+#define CREM_TYPE_WELCOME_FORM (crem_welcome_form_get_type())
+G_DECLARE_FINAL_TYPE(CremWelcomeForm, crem_welcome_form, CREM, WELCOME_FORM, GtkApplicationWindow)
 
-public:
-    explicit WelcomeForm(QWidget* parent = nullptr);
-    ~WelcomeForm() override = default;
-    void openProject(const QString& path, const QString& language = {});
+GtkWidget *crem_welcome_form_new(GtkApplication *app);
 
-private:
-    QStackedWidget*     m_stack;
-    RecentProjectsPage* m_recentPage;
-    CreateProjectPage*  m_createPage;
+void crem_welcome_form_open_project(CremWelcomeForm *self, const char *path, const char *language);
 
-    void loadStyles();
-};
+G_END_DECLS
 
 #endif /* WELCOME_FORM_H */

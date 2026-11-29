@@ -1,57 +1,22 @@
 #pragma once
 
-#include "surfaceintegration.h"
-#include "terminalview.h"
+#include <gtk/gtk.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <sys/types.h>
 
-#include <QString>
+G_BEGIN_DECLS
 
-namespace Cremniy::Terminal {
-class PtyProcess;
-}
+#define CREM_TYPE_TERMINAL_WIDGET (crem_terminal_widget_get_type())
+G_DECLARE_FINAL_TYPE(CremTerminalWidget, crem_terminal_widget, CREM, TERMINAL_WIDGET, GtkBox)
 
-class QKeyEvent;
+GtkWidget *crem_terminal_widget_new(GtkWidget *parent, const char *working_directory);
 
-class TerminalWidget final : public TerminalSolution::TerminalView,
-                             private TerminalSolution::SurfaceIntegration
-{
-    Q_OBJECT
+bool crem_terminal_widget_is_running(CremTerminalWidget *self);
+void crem_terminal_widget_restart_shell(CremTerminalWidget *self);
+void crem_terminal_widget_stop_shell(CremTerminalWidget *self);
+ssize_t crem_terminal_widget_write_to_pty(CremTerminalWidget *self, const void *data, size_t len);
+bool crem_terminal_widget_resize_pty(CremTerminalWidget *self, int cols, int rows);
 
-public:
-    explicit TerminalWidget(QWidget *parent = nullptr,
-                            const QString &workingDirectory = QString());
-    ~TerminalWidget() override;
-
-    bool isRunning() const;
-
-public slots:
-    void restartShell();
-    void stopShell();
-
-signals:
-    void processStarted(qint64 processId);
-    void processFinished(int exitCode);
-    void newTerminalRequested();
-    void closeRequested();
-
-protected:
-    qint64 writeToPty(const QByteArray &data) override;
-    bool resizePty(QSize size) override;
-    void setClipboard(const QString &text) override;
-    void contextMenuRequested(const QPoint &pos) override;
-    std::optional<Link> toLink(const QString &text) override;
-    void linkActivated(const Link &link) override;
-    void keyPressEvent(QKeyEvent *event) override;
-
-private:
-    void startShell();
-    void writeStatus(const QString &message, bool error = false);
-
-    void onOsc(int command, std::string_view text, bool initial, bool final) override;
-    void onBell() override;
-    void onTitle(const QString &title) override;
-    void onSetClipboard(const QByteArray &text) override;
-    void onGetClipboard() override;
-
-    Cremniy::Terminal::PtyProcess *m_pty = nullptr;
-    QString m_workingDirectory;
-};
+G_END_DECLS

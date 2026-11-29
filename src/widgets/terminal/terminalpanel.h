@@ -1,36 +1,16 @@
 #pragma once
 
-#include <QString>
-#include <QWidget>
+#include <gtk/gtk.h>
 
-class QTabWidget;
-class QToolButton;
-class TerminalWidget;
+G_BEGIN_DECLS
 
-class TerminalPanel final : public QWidget
-{
-    Q_OBJECT
+#define CREM_TYPE_TERMINAL_PANEL (crem_terminal_panel_get_type())
+G_DECLARE_FINAL_TYPE(CremTerminalPanel, crem_terminal_panel, CREM, TERMINAL_PANEL, GtkBox)
 
-public:
-    explicit TerminalPanel(const QString &workingDirectory, QWidget *parent = nullptr);
+GtkWidget *crem_terminal_panel_new(const char *working_directory, GtkWidget *parent);
 
-    void focusActiveTerminal();
+void crem_terminal_panel_focus_active_terminal(CremTerminalPanel *self);
+void crem_terminal_panel_new_terminal(CremTerminalPanel *self);
+void crem_terminal_panel_close_active_terminal(CremTerminalPanel *self);
 
-public slots:
-    void newTerminal();
-    void closeActiveTerminal();
-
-signals:
-    void closeRequested();
-
-private:
-    TerminalWidget *currentTerminal() const;
-    void closeTerminalTab(int index);
-    void updateActions();
-
-    QString m_workingDirectory;
-    QString m_projectName;
-    QTabWidget *m_tabs = nullptr;
-    QToolButton *m_closeButton = nullptr;
-    int m_nextTerminalNumber = 1;
-};
+G_END_DECLS
