@@ -1,25 +1,13 @@
 #ifndef CONFIGUREBUILD_H
 #define CONFIGUREBUILD_H
 
-#include <QDialog>
-#include <qlabel.h>
-#include <qlineedit.h>
+#include <gtk/gtk.h>
 #include "project_info_manager.h"
 
-class ConfigureBuild : public QDialog {
-    Q_OBJECT
+typedef struct _ProjectInfo ProjectInfo;
 
-    public:
-        ConfigureBuild(ProjectInfo &projInfo, QWidget *parent);
+gboolean ConfigureBuild(ProjectInfo *projInfo, GtkWindow *parent);
+void saveConfigureClicked(GtkButton *button, gpointer user_data);
+void cancelClicked(GtkButton *button, gpointer user_data);
 
-    private:
-        QLabel* m_buildCommandLabel;
-        QLineEdit* m_buildCommandEdit;
-        ProjectInfo* m_projectInfo;
-
-        void saveConfigureClicked();
-        void cancelClicked();
-
-};
-
-#endif// CONFIGUREBUILD_H
+#endif /* CONFIGUREBUILD_H */

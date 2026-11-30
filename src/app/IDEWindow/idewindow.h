@@ -11,7 +11,7 @@
 #include "core/settings/exclusionfilterproxymodel.h"
 #include "dialogs/configurebuild.h"
 #include "dialogs/settingsdialog.h"
-#include "project_info_manager.h"
+#include "core/project/project_info_manager.h"
 #include "ui/FilesTabWidget/filestabwidget.h"
 #include "ui/FindPanel/findpanel.h"
 #include "ui/MenuBar/menubarbuilder.h"

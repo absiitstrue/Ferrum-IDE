@@ -1,25 +1,25 @@
 #ifndef TOOLSMENU_H
 #define TOOLSMENU_H
 
+#include <gtk/gtk.h>
+
 #include "core/modules/ModuleManager.h"
 #include "ui/MenuBar/basemenu.h"
 
-#include <QList>
+typedef struct _IDEWindow IDEWindow;
 
-class IDEWindow;
-class QAction;
+typedef struct _ToolsMenu {
+    BaseMenu base;
+    GtkWidget *root_item;
+    GtkWidget *menu_shell;
+    IDEWindow *ide_wind;
+    gulong open_tab_signal_id;
+    bool destroyed;
+} ToolsMenu;
 
-class ToolsMenu : public BaseMenu
-{
-    Q_OBJECT
-private:
+ToolsMenu *ToolsMenu_new(void);
+void ToolsMenu_free(ToolsMenu *self);
+void ToolsMenu_setupConnections(ToolsMenu *self, IDEWindow *ideWind);
+void ToolsMenu_openTabModule(ToolsMenu *self, const ModuleDescriptionTab *desc);
 
-public:
-    ToolsMenu();
-    void setupConnections(IDEWindow* ideWind);
-
-signals:
-    void openTabModule(ModuleDescription<TabBase> desc);
-};
-
-#endif // TOOLSMENU_H
+#endif /* TOOLSMENU_H */

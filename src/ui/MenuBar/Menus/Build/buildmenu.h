@@ -1,18 +1,18 @@
 #ifndef BUILDMENU_H
 #define BUILDMENU_H
 
+#include <gio/gio.h>
+#include <glib.h>
+
 #include "ui/MenuBar/basemenu.h"
 
-class BuildMenu : public BaseMenu
-{
-    Q_OBJECT
-public:
-    BuildMenu();
-    void setupConnections(IDEWindow* ideWind);
+typedef struct {
+    BaseMenu *base;
+    GSimpleAction *build_action;
+    GSimpleAction *open_build_configurator_action;
+} BuildMenuData;
 
-private:
-    QAction* m_build;
-    QAction* m_openBuildConfigurator;
-};
+BaseMenu *BuildMenu(void);
+void setupConnections(BaseMenu *menu, IDEWindow *ideWind);
 
-#endif // BUILDMENU_H
+#endif /* BUILDMENU_H */

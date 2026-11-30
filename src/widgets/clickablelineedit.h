@@ -157,7 +157,9 @@ static inline void crem_clickable_line_edit_set_read_only(GtkWidget *widget, boo
 }
 
 static inline void crem_clickable_line_edit_set_placeholder_text(GtkWidget *widget, const char *text) {
-    if (!widget || !CREM_IS_CLICKABLE_LINE_EDIT(widget) || !self_entry_check(widget)) {
+    if (!widget || !CREM_IS_CLICKABLE_LINE_EDIT(widget) || false) {
+    CremClickableLineEdit *self = CREM_CLICKABLE_LINE_EDIT(widget);
+    if (self->entry && GTK_IS_ENTRY(self->entry)) { gtk_entry_set_placeholder_text(GTK_ENTRY(self->entry), text ? text : ""); }
         return;
     }
 }

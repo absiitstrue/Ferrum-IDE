@@ -1,20 +1,21 @@
 #ifndef EDITMENU_H
 #define EDITMENU_H
 
+#include <gio/gio.h>
+#include <glib.h>
+
 #include "ui/MenuBar/basemenu.h"
 
-class EditMenu : public BaseMenu
-{
-    Q_OBJECT
-private:
-    QAction* m_find;
-    QAction* m_findOpenFiles;
-    QAction* m_findInProject;
-    QAction* m_replace;
-    QAction* m_settings;
-public:
-    EditMenu();
-    void setupConnections(IDEWindow* ideWind);
-};
+typedef struct {
+    BaseMenu *base;
+    GSimpleAction *find_action;
+    GSimpleAction *find_open_files_action;
+    GSimpleAction *find_in_project_action;
+    GSimpleAction *replace_action;
+    GSimpleAction *settings_action;
+} EditMenuData;
 
-#endif // EDITMENU_H
+BaseMenu *EditMenu(void);
+void setupConnections(BaseMenu *menu, IDEWindow *ideWind);
+
+#endif /* EDITMENU_H */

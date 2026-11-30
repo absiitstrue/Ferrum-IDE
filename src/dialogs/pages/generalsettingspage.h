@@ -1,23 +1,11 @@
 #ifndef GENERALSETTINGSPAGE_H
 #define GENERALSETTINGSPAGE_H
 
-#include "core/settings/settingspage.h"
+#include <gtk/gtk.h>
 
-class QComboBox;
+GtkWidget *GeneralSettingsPage(GtkWidget *parent);
+void load(GtkWidget *page);
+gboolean validate(GtkWidget *page, char **errorMessage);
+void apply(GtkWidget *page);
 
-class GeneralSettingsPage : public SettingsPage
-{
-    Q_OBJECT
-
-public:
-    explicit GeneralSettingsPage(QWidget* parent = nullptr);
-
-    void load() override;
-    bool validate(QString* errorMessage) const override;
-    void apply() override;
-
-private:
-    QComboBox* m_languageCombo = nullptr;
-};
-
-#endif // GENERALSETTINGSPAGE_H
+#endif /* GENERALSETTINGSPAGE_H */

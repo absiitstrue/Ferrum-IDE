@@ -1,82 +1,60 @@
-#pragma once
+#ifndef FINDPANEL_H
+#define FINDPANEL_H
+
+#include <glib.h>
+#include <gtk/gtk.h>
+#include <stddef.h>
 
 #include "core/FindEngine/findtypes.h"
 
-#include <QWidget>
+typedef void (*FindPanelSearchCb)(const SearchOptions *options, void *user_data);
+typedef void (*FindPanelInvalidateCb)(void *user_data);
+typedef void (*FindPanelResultActivatedCb)(const SearchMatch *match, void *user_data);
+typedef void (*FindPanelReplaceCb)(const SearchMatch *match, const SearchOptions *options, void *user_data);
+typedef void (*FindPanelReplaceAllCb)(const SearchReport *report, const SearchOptions *options, void *user_data);
+typedef void (*FindPanelStatusCb)(const char *message, void *user_data);
+typedef void (*FindPanelCloseCb)(void *user_data);
 
-class QCheckBox;
-class QComboBox;
-class QLabel;
-class QLineEdit;
-class QPushButton;
-class QStackedWidget;
-class QTimer;
-class QToolButton;
-class QTreeWidget;
-class QTreeWidgetItem;
-class FindPanel final : public QWidget {
-    Q_OBJECT
+GtkWidget *FindPanel_new(const char *projectPath, GtkWidget *parent);
+void FindPanel_setCallbacks(
+    GtkWidget *panel,
+    FindPanelSearchCb on_search_requested,
+    void *search_requested_user_data,
+    FindPanelInvalidateCb on_search_invalidated,
+    void *search_invalidated_user_data,
+    FindPanelResultActivatedCb on_result_activated,
+    void *result_activated_user_data,
+    FindPanelReplaceCb on_replace_requested,
+    void *replace_requested_user_data,
+    FindPanelReplaceAllCb on_replace_all_requested,
+    void *replace_all_requested_user_data,
+    FindPanelStatusCb on_status_message,
+    void *status_message_user_data,
+    FindPanelCloseCb on_close_requested,
+    void *close_requested_user_data
+);
 
-public:
-    explicit FindPanel(const QString& projectPath, QWidget* parent = nullptr);
+void open(GtkWidget *panel, SearchScope scope, gboolean replaceMode, const char *initialQuery);
+void nextResult(GtkWidget *panel);
+void previousResult(GtkWidget *panel);
+void refresh(GtkWidget *panel);
+void setReport(GtkWidget *panel, const SearchReport *report);
+void setSearching(GtkWidget *panel, gboolean searching);
 
-    void open(SearchScope scope, bool replaceMode, const QString& initialQuery = {});
-    void nextResult();
-    void previousResult();
-    void refresh();
-    void setReport(const SearchReport& report);
-    void setSearching(bool searching);
+gboolean eventFilter(GtkWidget *panel, GObject *obj, GdkEvent *event);
 
-signals:
-    void closeRequested();
-    void statusMessage(const QString& message);
-    void searchInvalidated();
-    void searchRequested(const SearchOptions& options);
-    void resultActivated(const SearchMatch& match);
-    void replaceRequested(const SearchMatch& match, const SearchOptions& options);
-    void replaceAllRequested(const SearchReport& report, const SearchOptions& options);
+void scheduleSearch(GtkWidget *panel);
+void activateCurrentResult(GtkWidget *panel);
+void replaceCurrentResult(GtkWidget *panel);
+void replaceAllResults(GtkWidget *panel);
 
-protected:
-    bool eventFilter(QObject* watched, QEvent* event) override;
+SearchOptions currentOptions(const GtkWidget *panel);
+void buildUi(GtkWidget *panel);
+void setReplaceMode(GtkWidget *panel, gboolean enabled);
+void showReport(GtkWidget *panel, const SearchReport *report);
+void showEmptyState(GtkWidget *panel, const char *title, const char *detail);
+void selectAdjacentResult(GtkWidget *panel, gboolean forward);
+int selectedMatchIndex(const GtkWidget *panel);
+char *displayPath(const GtkWidget *panel, const char *filePath);
 
-private slots:
-    void scheduleSearch();
-    void activateCurrentResult();
-    void replaceCurrentResult();
-    void replaceAllResults();
-
-private:
-    SearchOptions currentOptions() const;
-    void buildUi();
-    void setReplaceMode(bool enabled);
-    void showReport(const SearchReport& report);
-    void showEmptyState(const QString& title, const QString& detail = {});
-    void selectAdjacentResult(bool forward);
-    int selectedMatchIndex() const;
-    QString displayPath(const QString& filePath) const;
-
-    QString m_projectPath;
-    QLineEdit* m_searchEdit = nullptr;
-    QLineEdit* m_replaceEdit = nullptr;
-    QComboBox* m_scopeCombo = nullptr;
-    QToolButton* m_replaceToggle = nullptr;
-    QToolButton* m_matchCaseButton = nullptr;
-    QToolButton* m_wholeWordButton = nullptr;
-    QToolButton* m_regexButton = nullptr;
-    QLineEdit* m_includeEdit = nullptr;
-    QLineEdit* m_excludeEdit = nullptr;
-    QWidget* m_filterRow = nullptr;
-    QWidget* m_replaceRow = nullptr;
-    QPushButton* m_replaceButton = nullptr;
-    QPushButton* m_replaceAllButton = nullptr;
-    QPushButton* m_previousButton = nullptr;
-    QPushButton* m_nextButton = nullptr;
-    QLabel* m_statusLabel = nullptr;
-    QLabel* m_emptyTitle = nullptr;
-    QLabel* m_emptyDetail = nullptr;
-    QTreeWidget* m_resultsTree = nullptr;
-    QStackedWidget* m_resultsStack = nullptr;
-    QTimer* m_searchTimer = nullptr;
-    SearchReport m_report;
-    bool m_replaceMode = false;
-};
+#endif /* FINDPANEL_H */

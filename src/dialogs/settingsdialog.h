@@ -1,34 +1,14 @@
 #ifndef SETTINGSDIALOG_H
 #define SETTINGSDIALOG_H
 
-#include <QDialog>
-#include <QVector>
+#include <gtk/gtk.h>
 
-class QStackedWidget;
-class QTreeWidget;
-class QLabel;
-class SettingsPage;
+typedef struct _SettingsPage SettingsPage;
 
-class SettingsDialog : public QDialog
-{
-    Q_OBJECT
+gboolean SettingsDialog(GtkWindow *parent);
+void onExportIni(GtkButton *button, gpointer user_data);
+void onImportIni(GtkButton *button, gpointer user_data);
+void onAccept(GtkButton *button, gpointer user_data);
+void showSelectedPage(GtkListBox *box, GtkListBoxRow *row, gpointer user_data);
 
-public:
-    explicit SettingsDialog(QWidget* parent = nullptr);
-
-private slots:
-    void onExportIni();
-    void onImportIni();
-    void onAccept();
-    void showSelectedPage();
-
-private:
-    void loadPages();
-
-    QTreeWidget* m_categories = nullptr;
-    QStackedWidget* m_pagesWidget = nullptr;
-    QLabel* m_pageTitle = nullptr;
-    QVector<SettingsPage*> m_pages;
-};
-
-#endif // SETTINGSDIALOG_H
+#endif /* SETTINGSDIALOG_H */

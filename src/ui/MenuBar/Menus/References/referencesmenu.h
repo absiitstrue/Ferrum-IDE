@@ -3,13 +3,10 @@
 
 #include "ui/MenuBar/basemenu.h"
 
-class ReferencesMenu : public BaseMenu
-{
-    Q_OBJECT
+typedef struct _ReferencesMenu {
+    BaseMenu base;
+} ReferencesMenu;
 
-public:
-    ReferencesMenu();
+ReferencesMenu *ReferencesMenu_new(void);
 
-};
-
-#endif // REFERENCESMENU_H
+#endif /* REFERENCESMENU_H */

@@ -1,21 +1,16 @@
 #ifndef MENUFACTORY_H
 #define MENUFACTORY_H
 
+#include <glib.h>
+#include <stddef.h>
+
 #include "ui/MenuBar/basemenu.h"
 
-class MenuFactory
-{
-public:
-    using Creator = std::function<BaseMenu*()>;
+typedef BaseMenu *(*MenuFactoryCreator)(void *user_data);
 
-    static MenuFactory& instance();
+void *MenuFactory_instance(void);
+void MenuFactory_registerMenu(const char *id, MenuFactoryCreator creator, void *user_data);
+BaseMenu *MenuFactory_create(const char *id);
+const char *const *MenuFactory_availableMenus(size_t *out_count);
 
-    void registerMenu(const QString& id, Creator creator);
-    BaseMenu* create(const QString& id);
-    QStringList availableMenus() const;
-
-private:
-    QMap<QString, Creator> m_creators;
-};
-
-#endif // MENUFACTORY_H
+#endif /* MENUFACTORY_H */

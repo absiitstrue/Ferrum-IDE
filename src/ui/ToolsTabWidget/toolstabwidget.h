@@ -1,72 +1,61 @@
 #ifndef TOOLTABWIDGET_H
 #define TOOLTABWIDGET_H
 
+#include <gtk/gtk.h>
+#include <stdbool.h>
+#include <stddef.h>
+
 #include "core/modules/ModuleManager.h"
-#include <QByteArray>
-#include <QString>
-#include <QTabWidget>
 
-class QVBoxLayout;
-class QSyntaxStyle;
-class QComboBox;
-class QCheckBox;
-class QSpinBox;
-class QCompleter;
-class QStyleSyntaxHighlighter;
-class QCodeEditor;
-class FileDataBuffer;
-class TabBase;
-class CodeEditorTab;
+typedef struct _FileDataBuffer FileDataBuffer;
+typedef struct _TabBase TabBase;
+typedef struct _CodeEditorTab CodeEditorTab;
+typedef struct _ToolsTabWidget ToolsTabWidget;
 
-class ToolsTabWidget : public QTabWidget
-{
-    Q_OBJECT
-public:
-    ToolsTabWidget(QWidget *parent, QString path);
-    TabBase* openToolTab(const QString& toolId, bool activate = true);
-    int saveToFileCurrentTab(QString path);
-    void setDataInTabs(QByteArray &data, int index = -1, int excluded_index = -1);
-    FileDataBuffer* sharedBuffer() const { return m_sharedBuffer; }
-    bool gitBlameEnabled() const;
-    CodeEditorTab* codeEditorTab(bool activate = false);
-    bool revealSearchMatch(int oneBasedLine, int zeroBasedColumn, int length);
+ToolsTabWidget *ToolsTabWidget_new(GtkWidget *parent, const char *path);
+void ToolsTabWidget_free(ToolsTabWidget *tw);
+GtkWidget *ToolsTabWidget_getWidget(ToolsTabWidget *tw);
 
-private:
-    void loadStyle(QString path, QString name);
-    void createAlwaysTabs();
-    void updateCloseButtons();
-    void createTab(const ModuleDescription<TabBase>& desc, bool isAlways = false, bool tabClosable = true);
-    void connectGitIntegration(TabBase* tab);
-    FileDataBuffer* m_sharedBuffer = nullptr;
-    QString m_filePath;
+TabBase *ToolsTabWidget_openToolTab(ToolsTabWidget *tw, const char *toolId, bool activate);
+int ToolsTabWidget_saveToFileCurrentTab(ToolsTabWidget *tw, const char *path);
+void ToolsTabWidget_setDataInTabs(ToolsTabWidget *tw,
+                                  const unsigned char *data,
+                                  size_t size,
+                                  int index,
+                                  int excluded_index);
+FileDataBuffer *ToolsTabWidget_sharedBuffer(const ToolsTabWidget *tw);
+bool ToolsTabWidget_gitBlameEnabled(const ToolsTabWidget *tw);
+CodeEditorTab *ToolsTabWidget_codeEditorTab(ToolsTabWidget *tw, bool activate);
+bool ToolsTabWidget_revealSearchMatch(ToolsTabWidget *tw,
+                                      int oneBasedLine,
+                                      int zeroBasedColumn,
+                                      int length);
 
-public slots:
-    void closeToolTab(int index);
-    void saveCurrentTabData();
-    void refreshDataAllTabs();
+void ToolsTabWidget_createAlwaysTabs(ToolsTabWidget *tw);
+void ToolsTabWidget_updateCloseButtons(ToolsTabWidget *tw);
+void ToolsTabWidget_createTab(ToolsTabWidget *tw,
+                              const ModuleDescriptionTab *desc,
+                              bool isAlways,
+                              bool tabClosable);
 
-    void removeStar();
-    void setupStar();
+void ToolsTabWidget_closeToolTab(ToolsTabWidget *tw, int index);
+void ToolsTabWidget_saveCurrentTabData(ToolsTabWidget *tw);
+void ToolsTabWidget_refreshDataAllTabs(ToolsTabWidget *tw);
 
-    void setWordWrapSlot(bool checked);
-    void setTabReplaceSlot(bool checked);
-    void setTabWidthSlot(int width);
-    void setGitBlameSlot(bool checked);
+void ToolsTabWidget_removeStar(ToolsTabWidget *tw);
+void ToolsTabWidget_setupStar(ToolsTabWidget *tw);
 
-    void openTabModule(ModuleDescription<TabBase> desc);
+void ToolsTabWidget_setWordWrapSlot(ToolsTabWidget *tw, bool checked);
+void ToolsTabWidget_setTabReplaceSlot(ToolsTabWidget *tw, bool checked);
+void ToolsTabWidget_setTabWidthSlot(ToolsTabWidget *tw, int width);
+void ToolsTabWidget_setGitBlameSlot(ToolsTabWidget *tw, bool checked);
 
-signals:
-    void removeStarSignal();
-    void setupStarSignal();
-    void saveFileSignal();
-    void statusBarInfoChanged(const QString& info);
+void ToolsTabWidget_openTabModule(ToolsTabWidget *tw, const ModuleDescriptionTab *desc);
 
-    void setWordWrapSignal(bool checked);
-    void setTabReplaceSignal(bool checked);
-    void setTabWidthSignal(int width);
-    void setGitBlameSignal(bool checked);
-    void gitBlameEnabledChanged(bool enabled);
+void ToolsTabWidget_emitRemoveStarSignal(ToolsTabWidget *tw);
+void ToolsTabWidget_emitSetupStarSignal(ToolsTabWidget *tw);
+void ToolsTabWidget_emitSaveFileSignal(ToolsTabWidget *tw);
+void ToolsTabWidget_emitStatusBarInfoChanged(ToolsTabWidget *tw, const char *info);
+void ToolsTabWidget_emitGitBlameEnabledChanged(ToolsTabWidget *tw, bool enabled);
 
-};
-
-#endif // TOOLTABWIDGET_H
+#endif /* TOOLTABWIDGET_H */

@@ -1,59 +1,72 @@
 #ifndef FILESTABWIDGET_H
 #define FILESTABWIDGET_H
 
-#include <QTabWidget>
-#include "core/modules/ModuleManager.h"
+#include <gtk/gtk.h>
+#include <stddef.h>
+
 #include "core/FindEngine/findtypes.h"
+#include "core/modules/ModuleManager.h"
 #include "project_info_manager.h"
 #include "widgets/filetab.h"
 
-class FilesTabWidget : public QTabWidget {
-    Q_OBJECT
-public:
-    FilesTabWidget(QWidget *parent = nullptr);
-    ~FilesTabWidget() override;
+typedef void (*FilesTabWidgetStatusBarCb)(const char *info, void *user_data);
+typedef void (*FilesTabWidgetSearchDocsCb)(void *user_data);
+typedef void (*FilesTabWidgetGitBlameCb)(gboolean enabled, void *user_data);
+typedef void (*FilesTabWidgetWordWrapCb)(gboolean checked, void *user_data);
+typedef void (*FilesTabWidgetTabReplaceCb)(gboolean checked, void *user_data);
+typedef void (*FilesTabWidgetTabWidthCb)(int width, void *user_data);
+typedef void (*FilesTabWidgetSetGitBlameCb)(gboolean checked, void *user_data);
+typedef void (*FilesTabWidgetOpenModuleCb)(const ModuleDescription *desc, void *user_data);
 
-    void tabSelect(int index);
-    void createBuildTab(const ProjectInfo &projInfo);
-    void openFile(QString fullPath, QString fileName);
-    QVector<SearchDocument> searchDocuments(SearchScope scope) const;
-    QByteArray documentContents(const QString& filePath, bool* found) const;
-    bool replaceOpenDocument(const QString& filePath, const QByteArray& contents);
-    bool openSearchMatch(const SearchMatch& match);
-    QString selectedSearchText() const;
-    bool gitBlameEnabled() const;
+GtkWidget *FilesTabWidget_new(GtkWidget *parent);
+void FilesTabWidget_setCallbacks(
+    GtkWidget *widget,
+    FilesTabWidgetStatusBarCb on_status_bar_info_changed,
+    void *status_bar_user_data,
+    FilesTabWidgetSearchDocsCb on_search_documents_changed,
+    void *search_docs_user_data,
+    FilesTabWidgetGitBlameCb on_git_blame_enabled_changed,
+    void *git_blame_user_data,
+    FilesTabWidgetWordWrapCb on_set_word_wrap,
+    void *word_wrap_user_data,
+    FilesTabWidgetTabReplaceCb on_set_tab_replace,
+    void *tab_replace_user_data,
+    FilesTabWidgetTabWidthCb on_set_tab_width,
+    void *tab_width_user_data,
+    FilesTabWidgetSetGitBlameCb on_set_git_blame,
+    void *set_git_blame_user_data,
+    FilesTabWidgetOpenModuleCb on_open_tab_module,
+    void *open_module_user_data
+);
+void FilesTabWidget_emitOpenTabModule(GtkWidget *widget, const ModuleDescription *desc);
+void FilesTabWidget_freeSearchDocuments(SearchDocument *docs, size_t count);
 
-protected:
-    bool eventFilter(QObject *obj, QEvent *event) override;
+void tabSelect(GtkWidget *widget, int index);
+void createBuildTab(GtkWidget *widget, const ProjectInfo *projInfo);
+void openFile(GtkWidget *widget, const char *fullPath, const char *fileName);
+SearchDocument *searchDocuments(const GtkWidget *widget, SearchScope scope, size_t *out_count);
+char *documentContents(const GtkWidget *widget, const char *filePath, size_t *out_size, gboolean *found);
+gboolean replaceOpenDocument(GtkWidget *widget, const char *filePath, const char *contents, size_t size);
+gboolean openSearchMatch(GtkWidget *widget, const SearchMatch *match);
+char *selectedSearchText(const GtkWidget *widget);
+gboolean gitBlameEnabled(const GtkWidget *widget);
 
-public slots:
-    void removeStar(FileTab *tab);
-    void setupStar(FileTab *tab);
-    void updatePinnedState(FileTab *tab);
-    void saveFileSlot();
-    void closeTab(int index);
-    void onTabMoved(int from, int to);
+gboolean eventFilter(GtkWidget *widget, GObject *obj, GdkEvent *event);
 
-    void setWordWrapSlot(bool checked);
-    void setTabReplaceSlot(bool checked);
-    void setTabWidthSlot(int width);
-    void setGitBlameSlot(bool checked);
-  
-private:
-    void switchTab(int page);
-    void setPinnedTabText(int index, FileTab *tab);
-    int pinnedCount() const;
-    bool m_adjustingTabMove = false;
+void removeStar(GtkWidget *widget, GtkWidget *tab_page);
+void setupStar(GtkWidget *widget, GtkWidget *tab_page);
+void updatePinnedState(GtkWidget *widget, GtkWidget *tab_page);
+void saveFileSlot(GtkWidget *widget);
+void closeTab(GtkWidget *widget, int index);
+void onTabMoved(GtkWidget *widget, int from, int to);
 
-signals:
-    void searchDocumentsChanged();
-    void setWordWrapSignal(bool checked);
-    void setTabReplaceSignal(bool checked);
-    void setTabWidthSignal(int width);
-    void setGitBlameSignal(bool checked);
-    void gitBlameEnabledChanged(bool enabled);
-    void statusBarInfoChanged(const QString& info);
-    void openTabModule(ModuleDescription<TabBase> desc);
-};
+void setWordWrapSlot(GtkWidget *widget, gboolean checked);
+void setTabReplaceSlot(GtkWidget *widget, gboolean checked);
+void setTabWidthSlot(GtkWidget *widget, int width);
+void setGitBlameSlot(GtkWidget *widget, gboolean checked);
 
-#endif // FILESTABWIDGET_H
+void switchTab(GtkWidget *widget, int page);
+void setPinnedTabText(GtkWidget *widget, int index, GtkWidget *tab_page);
+int pinnedCount(const GtkWidget *widget);
+
+#endif /* FILESTABWIDGET_H */

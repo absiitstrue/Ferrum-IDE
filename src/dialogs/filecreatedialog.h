@@ -1,24 +1,9 @@
 #ifndef FILECREATEDIALOG_H
 #define FILECREATEDIALOG_H
 
-#include <QDialog>
-#include <QVBoxLayout>
-#include <QLineEdit>
-#include <QPushButton>
-#include <QMessageBox>
+#include <gtk/gtk.h>
 
-class FileCreateDialog : public QDialog {
-    Q_OBJECT
-public:
-    explicit FileCreateDialog(QWidget *parent = nullptr, const QString& path = {}, bool is_dir = false);
-    QString dir_path;
-private:
-    bool is_dir = false;
-private slots:
-    void onCreateClicked();
+gboolean FileCreateDialog(GtkWindow *parent, const char *path, gboolean is_dir);
+void onCreateClicked(GtkButton *button, gpointer user_data);
 
-private:
-    QLineEdit *lineEdit;
-};
-
-#endif // FILECREATEDIALOG_H
+#endif /* FILECREATEDIALOG_H */

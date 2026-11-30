@@ -1,19 +1,20 @@
 #ifndef FILEMENU_H
 #define FILEMENU_H
 
+#include <gio/gio.h>
+#include <glib.h>
+
 #include "ui/MenuBar/basemenu.h"
 
-class FileMenu : public BaseMenu
-{
-    Q_OBJECT
-private:
-    QAction* m_openProject;
-    QAction* m_newProject;
-    QAction* m_saveFile;
-    QAction* m_closeProject;
-public:
-    FileMenu();
-    void setupConnections(IDEWindow* ideWind);
-};
+typedef struct {
+    BaseMenu *base;
+    GSimpleAction *open_project_action;
+    GSimpleAction *new_project_action;
+    GSimpleAction *save_file_action;
+    GSimpleAction *close_project_action;
+} FileMenuData;
 
-#endif // FILEMENU_H
+BaseMenu *FileMenu(void);
+void setupConnections(BaseMenu *menu, IDEWindow *ideWind);
+
+#endif /* FILEMENU_H */

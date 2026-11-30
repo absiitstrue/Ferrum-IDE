@@ -1,17 +1,10 @@
 #ifndef MENUBARBUILDER_H
 #define MENUBARBUILDER_H
 
-#include <qmenubar.h>
-#include "app/IDEWindow/idewindow.h"
+#include <gtk/gtk.h>
 
-class MenuBarBuilder
-{
+typedef struct _IDEWindow IDEWindow;
 
-private:
-    QMenuBar* m_menuBar;
+GtkWidget *MenuBarBuilder(GtkWidget *mBar, IDEWindow *ideWind);
 
-public:
-    MenuBarBuilder(QMenuBar* mBar, IDEWindow* ideWind);
-};
-
-#endif // MENUBARBUILDER_H
+#endif /* MENUBARBUILDER_H */
